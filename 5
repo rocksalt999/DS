@@ -1,0 +1,143 @@
+#include <stdio.h>
+#include <stdlib.h>
+
+struct Node
+{
+    int coeff, power, degree;
+    struct Node *next;
+};
+
+struct Node* createHeader()
+{
+    struct Node *h = malloc(sizeof(struct Node));
+
+    h->degree = 0;
+    h->next = h;
+
+    return h;
+}
+
+void insertTerm(struct Node *h, int c, int p)
+{
+    if (c == 0)
+        return;
+
+    struct Node *n = malloc(sizeof(struct Node));
+    struct Node *t = h;
+
+    n->coeff = c;
+    n->power = p;
+
+    while (t->next != h)
+        t = t->next;
+
+    t->next = n;
+    n->next = h;
+}
+
+void readPolynomial(struct Node *h)
+{
+    int n, c, p, i;
+
+    printf("Enter degree of polynomial: ");
+    scanf("%d", &h->degree);
+
+    printf("Enter number of terms: ");
+    scanf("%d", &n);
+
+    for (i = 0; i < n; i++)
+    {
+        printf("Enter coefficient and power: ");
+        scanf("%d%d", &c, &p);
+
+        insertTerm(h, c, p);
+    }
+}
+
+void displayPolynomial(struct Node *h)
+{
+    struct Node *t = h->next;
+
+    if (t == h)
+    {
+        printf("0");
+        return;
+    }
+
+    while (t != h)
+    {
+        printf("(%d)x^%d", t->coeff, t->power);
+
+        t = t->next;
+
+        if (t != h)
+            printf(" + ");
+    }
+}
+
+void addPolynomials(struct Node *a,
+                    struct Node *b,
+                    struct Node *s)
+{
+    struct Node *p = a->next;
+    struct Node *q = b->next;
+
+    while (p != a && q != b)
+    {
+        if (p->power == q->power)
+        {
+            insertTerm(s, p->coeff + q->coeff, p->power);
+
+            p = p->next;
+            q = q->next;
+        }
+        else if (p->power > q->power)
+        {
+            insertTerm(s, p->coeff, p->power);
+            p = p->next;
+        }
+        else
+        {
+            insertTerm(s, q->coeff, q->power);
+            q = q->next;
+        }
+    }
+
+    while (p != a)
+    {
+        insertTerm(s, p->coeff, p->power);
+        p = p->next;
+    }
+
+    while (q != b)
+    {
+        insertTerm(s, q->coeff, q->power);
+        q = q->next;
+    }
+}
+
+int main()
+{
+    struct Node *POLY1 = createHeader();
+    struct Node *POLY2 = createHeader();
+    struct Node *POLYSUM = createHeader();
+
+    printf("\nRead POLY1\n");
+    readPolynomial(POLY1);
+
+    printf("\nRead POLY2\n");
+    readPolynomial(POLY2);
+
+    printf("\nPOLY1 = ");
+    displayPolynomial(POLY1);
+
+    printf("\nPOLY2 = ");
+    displayPolynomial(POLY2);
+
+    addPolynomials(POLY1, POLY2, POLYSUM);
+
+    printf("\nPOLYSUM = ");
+    displayPolynomial(POLYSUM);
+
+    return 0;
+}
